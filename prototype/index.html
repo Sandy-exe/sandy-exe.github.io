@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Santhosh Kumar: the assembly line</title>
-<meta name="claude:search" content="Prototype of a personal portfolio website shown as a factory assembly line. Scrolling runs a conveyor belt forwards and backwards while a small robot is built from parts that stand for jobs. A robotic arm lifts projects off the belt to show their details. Cel-shaded 3D mixed with flat ink drawings in blue, yellow, mint and pink.">
+<meta name="claude:search" content="Prototype of a personal portfolio website shown as a robot factory line. Scrolling runs the belt: a drawn robot turns 3D, takes thrusters from an underwater vehicle, puts on a suit and flies. Scrolling back rewinds time. Robotic arms hand over projects, certificates and articles. Cel-shaded 3D mixed with flat ink drawings.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#17182b;--paper:#fff;--orange:#ff6b1a;--blue:#2448c9;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html{scrollbar-color:var(--ink) transparent}
+html{overflow-anchor:none;scrollbar-color:var(--ink) transparent}
 body{margin:0;background:var(--blue);color:var(--ink);font:500 17px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2,h3{font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
@@ -61,28 +61,48 @@ dialog ul{padding-left:1.1em;margin:0;display:grid;gap:6px}dialog>div{display:gr
  #say{max-width:150px;font-size:14px}header{padding:12px 14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#stage2,#stage5{min-height:290vh}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{box-shadow:none;padding:8px 12px;min-height:44px;font-size:15px;border-width:3px}
+.chip:hover{transform:none;box-shadow:none;background:#ffe9a8}.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.card.wide{width:min(500px,100%);padding:22px 24px}
+.list{list-style:none;margin:0;padding:0}
+.list button{width:100%;text-align:left;border:0;border-top:3px solid var(--ink);border-radius:0;box-shadow:none;background:none;padding:10px 0;min-height:44px}
+.list button:hover{transform:none;color:#b83f00}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 14px;font-size:15px}dt{font-weight:700}dd{margin:0}
+summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}summary::before{content:"+";font:400 22px "Dela Gothic One";width:26px}details[open]>summary::before{content:"\2013"}
+#rewind{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgb(125 255 191/.16) 0 2px,transparent 2px 7px),radial-gradient(ellipse at 60% 45%,transparent 45%,rgb(255 95 174/.35))}
+canvas{transition:filter .5s}.film canvas{filter:grayscale(1) contrast(1.2)}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#000;z-index:1;transition:height .5s}body::before{top:0}body::after{bottom:0}.film::before,.film::after{height:7vh}
+#moodText,#stageText{min-height:3.1em}
+.no3d #rewind{display:none}
+@media(max-width:760px){.card.wide{padding:16px;max-height:52svh;overflow:auto}#stage2,#stage5{min-height:290svh}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}.film::before,.film::after{height:0}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <header><button id="skip">Skip the tour</button></header>
+<div id="rewind" aria-hidden="true"></div>
 <main>
  <section id="start"><div class="card">
   <h1>Santhosh Kumar builds things that work together</h1>
   <p>By day, software integrations at Zoho. After hours, robots, apps and the odd Japanese-learning RPG.</p>
-  <p><strong>Scroll to start the belt. Scroll back to reverse it.</strong></p>
+  <p><strong>Scroll to start the belt. Scroll back to rewind time.</strong></p>
  </div></section>
- <section><div class="card"><h2>A shop that carries goods</h2><p class="when">Zero Bugs Club, VIT Chennai, 2023 to 2024</p><p>I built ZB Mart, an online store where students buy college merchandise.</p><p class="part">Adds the cargo pack</p></div></section>
- <section><div class="card"><h2>Finding a way underwater</h2><p class="when">Dreadnought Robotics, 2023 to 2025</p><p>I researched how an underwater vehicle can steer around obstacles by itself, using liquid neural networks and simulation.</p><p class="part">Adds thrusters and a sonar dish</p></div></section>
- <section><div class="card"><h2>Making data readable</h2><p class="when">Armsoftech.AIR, 2023</p><p>I built a website with a live dashboard, so clients could see their data without digging through spreadsheets.</p><p class="part">Adds the chest gauge</p></div></section>
- <section><div class="card"><h2>Teaching machines to see</h2><p class="when">National University of Singapore, winter 2023</p><p>I worked on making deep learning models for computer vision more accurate.</p><p class="part">Adds the camera eye</p></div></section>
- <section><div class="card"><h2>Keeping systems in sync</h2><p class="when">Zoho Inventory, May 2025 to now</p><p>I build and look after the connections between Zoho and other companies' systems, so orders and stock agree everywhere.</p><p class="part">Adds the wiring, and the power comes on</p></div></section>
+ <section><div class="card"><h2>A shop that carries goods</h2><p class="when">Zero Bugs Club, VIT Chennai, 2023 to 2024</p><p>I built ZB Mart, an online store where students buy college merchandise.</p><p class="part">Fits the cargo pack</p></div></section>
+ <section id="stage2"><div class="card"><h2>Finding a way underwater</h2><p class="when">Dreadnought Robotics, VIT Chennai, 2023 to 2025</p><p>I researched how an underwater vehicle can steer around obstacles by itself. It learned with liquid neural networks and reinforcement learning, in simulation first.</p><p class="part">Fits the thrusters and sonar</p></div></section>
+ <section><div class="card"><h2>Making data readable</h2><p class="when">Armsoftech.AIR, Chennai, 2023</p><p>I built a website with a live dashboard, so clients could see their data without digging through spreadsheets.</p><p class="part">Fits the chest gauge</p></div></section>
+ <section><div class="card"><h2>Teaching machines to see</h2><p class="when">National University of Singapore, winter 2023</p><p>I worked on making deep learning models for computer vision more accurate.</p><p class="part">Fits the camera eye</p></div></section>
+ <section id="stage5"><div class="card"><h2>Suiting up at Zoho</h2><p class="when">Zoho Inventory, May 2025 to now</p><p>I build and look after the connections between Zoho and other companies' systems, so orders and stock agree everywhere. When one breaks in the middle of someone's working day, I help fix it.</p><p class="part">Fits the full suit. Keep scrolling</p></div></section>
  <section><div class="card"><h2>Kakikata</h2><p>A Japanese-learning app that plays like a small RPG.</p><button class="main go" data-look="kakikata">Look closer</button></div></section>
  <section><div class="card"><h2>Gym Pose Estimation</h2><p>A camera that watches your bicep curl and tells you when your form is off.</p><button class="main go" data-look="gym-pose">Look closer</button></div></section>
  <section><div class="card"><h2>Guard's Eye</h2><p>A browser extension that spots the tricks shopping sites play on you.</p><button class="main go" data-look="guards-eye">Look closer</button></div></section>
- <section id="shop"><div class="card"><h2>Chappie, on the bench</h2><p>Every project and article wears its stage. Change the stage and watch the drawing become a machine.</p>
+ <section><div class="card wide"><h2>The parts shelf</h2><p>Everything else I've built. Pick one and the arm brings it down.</p><div class="chips" id="crates"></div><h3>Certificates</h3><div class="chips" id="certs"></div><details><summary>Tools I use</summary><dl id="tools"></dl></details><details><summary>Where I studied</summary><p>B.Tech in Computer Science, VIT Chennai, 2021 to 2025, CGPA 8.88. School at Smt. Ramkuwar Devi Fomra Vivekananda Vidyalaya, Chromepet.</p></details></div></section>
+ <section id="shop"><div class="card"><h2>Chappie, on the bench</h2><p>Projects and articles both wear their stage. Change it and watch the drawing become a machine.</p>
   <fieldset id="stages"><legend>Stage</legend></fieldset><p id="stageText" aria-live="polite"></p><p>This body is a stand-in until Chappie's real details arrive.</p></div></section>
- <section id="end"><div class="card"><h2>All parts fitted</h2><p>That's the robot finished. Scroll back up and it comes apart again, in reverse.</p><div class="row"><a class="btn main" href="https://www.linkedin.com/in/santhosh-kumar-santhanam/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Sandy-exe" target="_blank" rel="noopener">GitHub</a></div><p>Prototype: the break room, field notes and contact form come next.</p></div></section>
+ <section><div class="card"><h2>The break room</h2><p>Nobody builds robots all day. This is what's on when the belt stops.</p><div class="chips" id="moods"></div><p id="moodText" aria-live="polite"></p><p><a href="https://open.spotify.com/user/31eclmlgguf5apjzrd4soucy3it4" target="_blank" rel="noopener">Hear what I'm playing on Spotify</a></p></div></section>
+ <section><div class="card wide"><h2>Field notes</h2><p>I write about stories and technology. Pick a page off the board.</p><ul class="list" id="sheets"></ul></div></section>
+ <section id="end"><div class="card"><h2>All parts fitted</h2><p>Want to build something, or argue about an anime ending? Write to me.</p><p><a href="mailto:santhosh.kumars.engg@gmail.com"><strong>santhosh.kumars.engg@gmail.com</strong></a></p><div class="row"><a class="btn main" href="https://drive.google.com/file/d/1zFPOi0AKn9uopLowcseYS09QxEPQG7zp/view?usp=sharing" target="_blank" rel="noopener">Resume</a><a class="btn" href="https://www.linkedin.com/in/santhosh-kumar-santhanam/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Sandy-exe" target="_blank" rel="noopener">GitHub</a></div><p>Also on <a href="https://medium.com/@callmesandy" target="_blank" rel="noopener">Medium</a>, <a href="https://www.instagram.com/_.sandy.17._/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.fiverr.com/sandy_devt" target="_blank" rel="noopener">Fiverr</a>.</p></div></section>
 </main>
 <div id="say" aria-hidden="true"></div>
 <aside id="look" role="dialog" aria-labelledby="lookT" tabindex="-1"><h2 id="lookT"></h2><p id="lookP"></p><ul id="parts"></ul><div class="row"><button id="back" class="main">Put it back</button><a id="code" class="btn" target="_blank" rel="noopener">See the code</a></div></aside>
@@ -90,9 +110,9 @@ dialog ul{padding-left:1.1em;margin:0;display:grid;gap:6px}dialog>div{display:gr
  <h2>The short version</h2>
  <p>I'm Santhosh Kumar, a software engineer on the Zoho Inventory team in Chennai. I studied computer science at VIT Chennai.</p>
  <h3>Work</h3><ul><li>Zoho Inventory, Member of Technical Staff, May 2025 to now</li><li>National University of Singapore, deep learning intern, winter 2023</li><li>Armsoftech.AIR, data analytics intern, 2023</li><li>Dreadnought Robotics, programming, 2023 to 2025</li><li>Zero Bugs Club, technical team, 2023 to 2024</li></ul>
- <h3>Projects</h3><ul><li>Kakikata, a Japanese-learning RPG</li><li><a href="https://github.com/Sandy-exe/GYM_Pose_Estimation">Gym Pose Estimation</a></li><li><a href="https://github.com/Sandy-exe/DPBH_Hackathon_Main">Guard's Eye</a>, a Dark Patterns Buster Hackathon finalist</li></ul>
+ <h3>Projects and certificates</h3><ul id="plainItems"></ul>
+ <h3>Articles</h3><ul id="plainSheets"></ul>
  <div class="row"><a class="btn main" href="https://drive.google.com/file/d/1zFPOi0AKn9uopLowcseYS09QxEPQG7zp/view?usp=sharing" target="_blank" rel="noopener">Open the resume</a><button id="tour">Back to the tour</button></div>
 </div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="app.js"></script>
+<script type="module" src="main.js"></script>
 </body></html>
