@@ -5,12 +5,12 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- the page itself: everything here works without 3D ---------- */
 const secs = $$('main section'), look = $('#look');
-const state = { stage: 2, mood: null, open: null, held: null, active: 0 };
+const state = { stage: 2, mood: null, open: null, active: 0 };
 
 const chips = kind => ITEMS.filter(i => i.kind === kind).map(i => `<button class="chip" data-look="${i.id}">${i.name}</button>`).join('');
 $('#crates').innerHTML = chips('crate'); $('#certs').innerHTML = chips('cert');
 $('#sheets').innerHTML = ITEMS.filter(i => i.kind === 'sheet').map(i => `<li><button data-look="${i.id}">${i.name}</button></li>`).join('');
-$('#tools').innerHTML = TOOLS.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+$$('.tools').forEach(d => d.innerHTML = TOOLS.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''));
 $('#plainItems').innerHTML = ITEMS.filter(i => i.kind !== 'sheet').map(i => `<li>${i.link ? `<a href="${i.link[1]}" target="_blank" rel="noopener">${i.name}</a>` : i.name}. ${i.line}</li>`).join('');
 $('#plainSheets').innerHTML = ITEMS.filter(i => i.kind === 'sheet').map(i => `<li><a href="${i.link[1]}" target="_blank" rel="noopener">${i.name}</a></li>`).join('');
 
@@ -22,7 +22,7 @@ $('#moods').innerHTML = MOODS.map(m => `<button class="chip" data-mood="${m.id}"
 function setMood(id) { state.mood = id; $$('#moods button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === id)); const m = MOODS.find(m => m.id === id); $('#moodText').textContent = m ? m.text : 'Pick one and see what it does to the robot.'; document.body.classList.toggle('film', id === 'english'); }
 setMood(null); $('#moods').onclick = e => { const id = e.target.dataset.mood; if (id) setMood(state.mood === id ? null : id); };
 
-$('#skip').onclick = () => $('#plain').showModal();
+$$('.plainly').forEach(b => b.onclick = () => { $('#plain').showModal(); $('#plain').scrollTop = 0; });
 $('#tour').onclick = () => $('#plain').close();
 
 /* the scroll position where a section's card sits in its reading place */
@@ -35,11 +35,20 @@ function where() {
   return c.length - 1;
 }
 
-let openAt = 0, pushed = false, from = null;
+let from = null;
+/* quick ways around: the belt runs there, fast */
+$$('[data-go]').forEach(b => b.onclick = () => { if (state.open) { from = null; putBack(); } const s = secs[+b.dataset.go], t = s.querySelector('h2'); setTimeout(() => scrollTo({ top: Math.min(stop(s), document.documentElement.scrollHeight - innerHeight), behavior: still ? 'instant' : 'smooth' }), 30); t.tabIndex = -1; t.focus({ preventScroll: true }); });
+const mark = () => { const n = where(), at = n < .5 ? 0 : n < 5.5 ? 5 : n < 8.5 ? 6 : n < 10.5 ? 9 : n < 11.5 ? 0 : n < 12.5 ? 12 : 13; $$('nav button').forEach(b => b.setAttribute('aria-current', +b.dataset.go === at)); };
+addEventListener('scroll', () => { mark(); if (state.mood && Math.abs(where() - 11) > .5) setMood(null); }, { passive: true }); mark();
+
+const tabs = $$('[role=tab]'), openTab = n => tabs.forEach((t, i) => { const on = i === n; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; });
+tabs.forEach((t, i) => { t.onclick = () => openTab(i); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + tabs.length) % tabs.length; openTab(n); tabs[n].focus(); } }; });
+
+let openAt = 0, pushed = false;
 function show(id) {
   const p = ITEMS.find(p => p.id === id);
   if (!p) { if (state.open) { state.open = null; look.classList.remove('on'); document.body.classList.remove('looking'); from?.focus({ preventScroll: true }); from = null; } return; }
-  state.open = state.held = p; state.active = 0;
+  state.open = p; state.active = 0;
   const mid = stop(secs[p.stop]); if (Math.abs(scrollY - mid) > innerHeight * .3) scrollTo({ top: mid, behavior: 'instant' }); openAt = scrollY;
   $('#lookT').textContent = p.name; $('#lookP').textContent = p.line;
   $('#parts').innerHTML = (p.parts || []).map((x, i) => `<li><button aria-expanded="${!i}">${x[0]}</button><p ${i ? 'hidden' : ''}>${x[1]}</p></li>`).join('');

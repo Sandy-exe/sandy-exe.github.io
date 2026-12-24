@@ -2,11 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Santhosh Kumar: the assembly line</title>
+<title>Santhosh Kumar S, software engineer at Zoho</title>
+<meta name="description" content="Software integrations at Zoho by day. Robots, apps and a Japanese-learning RPG after hours. Scroll to build the robot.">
+<meta property="og:title" content="Santhosh Kumar S, software engineer at Zoho">
+<meta property="og:description" content="Scroll to build the robot. Scroll back to rewind time.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://sandy-exe.github.io/">
 <meta name="claude:search" content="Prototype of a personal portfolio website shown as a robot factory line. Scrolling runs the belt: a drawn robot turns 3D, takes thrusters from an underwater vehicle, puts on a suit and flies. Scrolling back rewinds time. Robotic arms hand over projects, certificates and articles. Cel-shaded 3D mixed with flat ink drawings.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@800&family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#17182b;--paper:#fff;--orange:#ff6b1a;--blue:#2448c9;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -15,7 +20,7 @@ body{margin:0;background:var(--blue);color:var(--ink);font:500 17px/1.55 "Zen Ma
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2,h3{font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,4.5vw,66px)}h2{font-size:clamp(28px,3.2vw,44px)}h3{font-size:19px}
-p{margin:0}a{color:inherit;text-underline-offset:3px}
+p{margin:0;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}
 button,.btn{font:700 16px/1.2 "Zen Maru Gothic",system-ui,sans-serif;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:11px 18px;min-height:46px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;box-shadow:4px 4px 0 var(--ink)}
 button:hover,.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 button:active,.btn:active{transform:translate(4px,4px);box-shadow:none}
@@ -24,12 +29,12 @@ button:active,.btn:active{transform:translate(4px,4px);box-shadow:none}
 header{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:flex-end;padding:18px clamp(16px,4vw,56px);pointer-events:none}
 header>*{pointer-events:auto}
 main{position:relative;z-index:1;pointer-events:none}
-section{min-height:135vh;display:flex;align-items:center;padding:90px clamp(16px,5vw,80px)}
+section{min-height:122vh;display:flex;align-items:center;padding:90px clamp(16px,5vw,80px)}
 .card{pointer-events:auto;display:grid;gap:14px;width:min(430px,100%);background:var(--paper);border:3px solid var(--ink);padding:26px 28px 28px}
 .card .when{font-weight:700}
 .card .go{justify-self:start;margin-top:4px}
 #start{min-height:100vh;padding-bottom:29vh}
-#start .card{background:none;border:0;padding:0;color:#fff;width:min(600px,100%);gap:20px}
+#start .card{background:none;border:0;padding:0;color:#fff;width:min(700px,52%);gap:20px}
 #start p{font-size:20px;max-width:30em}
 .part{display:flex;gap:10px;align-items:baseline;font-weight:700}
 .part::before{content:"";flex:none;width:12px;height:12px;border:3px solid var(--ink);background:var(--orange);border-radius:50%}
@@ -41,7 +46,7 @@ fieldset span{display:flex;align-items:center;min-height:44px;padding:0 14px;bor
 fieldset input:checked+span{background:var(--ink);color:#fff}
 fieldset input:focus-visible+span{outline:4px solid var(--orange);outline-offset:3px}
 #say{position:fixed;z-index:1;left:0;top:0;max-width:210px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 14px;font-weight:700;font-size:15px;line-height:1.35;pointer-events:none;transition:opacity .25s;will-change:transform}
-#say::after{content:"";position:absolute;left:26px;bottom:-13px;width:18px;height:18px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
+#say{text-wrap:balance}#say::after{content:"";z-index:-1;position:absolute;left:26px;bottom:-13px;width:18px;height:18px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
 #look{position:fixed;z-index:4;left:clamp(16px,5vw,80px);top:50%;width:min(450px,calc(100% - 32px));max-height:calc(100vh - 120px);overflow:auto;background:#fff;border:3px solid var(--ink);padding:26px 28px;display:grid;gap:14px;transform:translate(-120%,-50%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
 #look.on{transform:translate(0,-50%);visibility:visible;transition:transform .45s .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
 #parts{display:grid;gap:0;margin:0;padding:0;list-style:none}
@@ -55,13 +60,13 @@ dialog::backdrop{background:rgb(23 24 43/.6)}
 dialog ul{padding-left:1.1em;margin:0;display:grid;gap:6px}dialog>div{display:grid;gap:16px}
 .no3d canvas,.no3d #say{display:none}
 @media(max-width:760px){
- body{font-size:16px}section{align-items:flex-end;padding:70px 14px 18px;min-height:140svh}#start{min-height:100svh;padding-bottom:26px}
+ body{font-size:16px}section{align-items:flex-end;padding:70px 14px 18px;min-height:125svh}#start{min-height:100svh;padding-bottom:26px}
  .card{padding:18px 18px 20px;gap:10px;width:100%}#start p{font-size:18px}#start .card{gap:14px}
- #look{left:0;right:0;width:100%;top:auto;bottom:0;max-height:48svh;border-width:3px 0 0;border-radius:16px 16px 0 0;padding:18px;transform:translateY(105%)}#look.on{transform:none}
+ #look{left:0;right:0;width:100%;top:auto;bottom:0;max-height:53svh;border-width:3px 0 0;border-radius:16px 16px 0 0;padding:18px;transform:translateY(105%)}#look.on{transform:none}
  #say{max-width:150px;font-size:14px}header{padding:12px 14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#stage2,#stage5{min-height:290vh}
+#stage2{min-height:270vh}#stage5{min-height:250vh}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{box-shadow:none;padding:8px 12px;min-height:44px;font-size:15px;border-width:3px}
 .chip:hover{transform:none;box-shadow:none;background:#ffe9a8}.chip[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -76,18 +81,41 @@ canvas{transition:filter .5s}.film canvas{filter:grayscale(1) contrast(1.2)}
 body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#000;z-index:1;transition:height .5s}body::before{top:0}body::after{bottom:0}.film::before,.film::after{height:7vh}
 #moodText,#stageText{min-height:3.1em}
 .no3d #rewind{display:none}
-@media(max-width:760px){.card.wide{padding:16px;max-height:52svh;overflow:auto}#stage2,#stage5{min-height:290svh}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}.film::before,.film::after{height:0}}
+@media(max-width:760px){.card.wide{padding:16px;max-height:52svh;overflow:auto}#stage2,#stage5{min-height:250svh}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}.film::before,.film::after{height:0}}
+nav{display:flex;background:#fff;border:3px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+nav button{border:0;border-radius:0;box-shadow:none;background:none;padding:0 16px;min-height:44px}
+nav button+button{border-left:3px solid var(--ink)}
+nav button:hover,nav button:active{transform:none;box-shadow:none;background:#ffe9a8}
+nav button[aria-current=true]{background:var(--orange)}
+nav button:focus-visible{outline-offset:-5px;outline-color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:3px solid var(--ink)}
+.tabs button{border:0;border-radius:0;box-shadow:none;background:none;padding:0;min-height:44px;margin-bottom:-3px;border-bottom:7px solid transparent}
+.tabs button:hover,.tabs button:active{transform:none;box-shadow:none}
+.tabs button[aria-selected=true]{border-color:var(--orange)}
+.panes{min-height:200px}.panes>div:not([hidden]){display:grid;gap:12px;align-content:start}.panes .chips{align-content:start}
+.small{font-size:15px}
+#look .row{position:sticky;bottom:-28px;background:#fff;padding:12px 0 28px;margin-bottom:-28px}
+.bar{position:sticky;top:-28px;z-index:1;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px;margin-top:-14px}
+@media(max-width:760px){
+ header{padding:10px;justify-content:center}nav{width:100%}nav button{flex:auto;padding:0 4px;font-size:14px;justify-content:center}
+ #start .btn,#start button{padding:10px 14px}#start{padding-bottom:16px}#start h1{font-size:29px}#start p{font-size:16px}#start .card{gap:10px;width:100%}#look{gap:8px}#parts button{padding:9px 0}#look .row{bottom:-18px;padding:10px 0 18px;margin-bottom:-18px}.panes{min-height:0}
+}
+@media(max-height:500px) and (min-width:560px){
+ section{min-height:150vh;align-items:center;padding:64px 16px 16px}.card,.card.wide{width:44%;padding:14px 16px;gap:8px;max-height:calc(100vh - 76px);overflow:auto}#start{padding-bottom:16px}#start .card{width:46%}#start p:last-child{display:none}h1{font-size:26px}h2{font-size:22px}#start p,p{font-size:14px}
+ #look,#look.on{left:16px;right:auto;bottom:auto;top:54%;width:44%;max-height:calc(100vh - 76px);transform:translateY(-50%);border-width:3px;border-radius:0}
+}
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
-<header><button id="skip">Skip the tour</button></header>
+<header><nav aria-label="Stops"><button data-go="5">Work</button><button data-go="6">Projects</button><button data-go="9">Shelf</button><button data-go="12">Articles</button><button data-go="13">Contact</button></nav></header>
 <div id="rewind" aria-hidden="true"></div>
 <main>
  <section id="start"><div class="card">
   <h1>Santhosh Kumar builds things that work together</h1>
-  <p>By day, software integrations at Zoho. After hours, robots, apps and the odd Japanese-learning RPG.</p>
-  <p><strong>Scroll to start the belt. Scroll back to rewind time.</strong></p>
+  <p>Software engineer at Zoho by day. After hours, robots, apps and the odd Japanese-learning RPG.</p>
+  <div class="row"><button class="main" data-go="5">See my work</button><button class="plainly">Short version</button></div>
+  <p><strong>Scroll to build the robot. Scroll back to rewind time.</strong></p>
  </div></section>
  <section><div class="card"><h2>A shop that carries goods</h2><p class="when">Zero Bugs Club, VIT Chennai, 2023 to 2024</p><p>I built ZB Mart, an online store where students buy college merchandise.</p><p class="part">Fits the cargo pack</p></div></section>
  <section id="stage2"><div class="card"><h2>Finding a way underwater</h2><p class="when">Dreadnought Robotics, VIT Chennai, 2023 to 2025</p><p>I researched how an underwater vehicle can steer around obstacles by itself. It learned with liquid neural networks and reinforcement learning, in simulation first.</p><p class="part">Fits the thrusters and sonar</p></div></section>
@@ -97,22 +125,27 @@ body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;backg
  <section><div class="card"><h2>Kakikata</h2><p>A Japanese-learning app that plays like a small RPG.</p><button class="main go" data-look="kakikata">Look closer</button></div></section>
  <section><div class="card"><h2>Gym Pose Estimation</h2><p>A camera that watches your bicep curl and tells you when your form is off.</p><button class="main go" data-look="gym-pose">Look closer</button></div></section>
  <section><div class="card"><h2>Guard's Eye</h2><p>A browser extension that spots the tricks shopping sites play on you.</p><button class="main go" data-look="guards-eye">Look closer</button></div></section>
- <section><div class="card wide"><h2>The parts shelf</h2><p>Everything else I've built. Pick one and the arm brings it down.</p><div class="chips" id="crates"></div><h3>Certificates</h3><div class="chips" id="certs"></div><details><summary>Tools I use</summary><dl id="tools"></dl></details><details><summary>Where I studied</summary><p>B.Tech in Computer Science, VIT Chennai, 2021 to 2025, CGPA 8.88. School at Smt. Ramkuwar Devi Fomra Vivekananda Vidyalaya, Chromepet.</p></details></div></section>
- <section id="shop"><div class="card"><h2>Chappie, on the bench</h2><p>Projects and articles both wear their stage. Change it and watch the drawing become a machine.</p>
-  <fieldset id="stages"><legend>Stage</legend></fieldset><p id="stageText" aria-live="polite"></p><p>This body is a stand-in until Chappie's real details arrive.</p></div></section>
+ <section><div class="card wide"><h2>The parts shelf</h2><p>Everything else I've built or picked up. Choose something and the arm brings it down.</p>
+  <div class="tabs" role="tablist" aria-label="Shelf"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">Projects</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Certificates</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Tools</button><button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">Studies</button></div>
+  <div class="panes"><div id="p1" role="tabpanel" aria-labelledby="t1"><div class="chips" id="crates"></div></div><div id="p2" role="tabpanel" aria-labelledby="t2" hidden><div class="chips" id="certs"></div></div><div id="p3" role="tabpanel" aria-labelledby="t3" hidden><dl class="tools"></dl></div><div id="p4" role="tabpanel" aria-labelledby="t4" hidden><p><strong>B.Tech in Computer Science</strong><br>VIT Chennai, 2021 to 2025, CGPA 8.88</p><p><strong>School</strong><br>Smt. Ramkuwar Devi Fomra Vivekananda Vidyalaya, Chromepet</p></div></div></div></section>
+ <section id="shop"><div class="card"><h2>On the bench: Chappie</h2><p>My next robot, still being built. Everything I make goes through these five stages. Pick one and watch.</p>
+  <fieldset id="stages"><legend>Stage</legend></fieldset><p id="stageText" aria-live="polite"></p><p class="small">Concept sketch. The real robot will look different.</p></div></section>
  <section><div class="card"><h2>The break room</h2><p>Nobody builds robots all day. This is what's on when the belt stops.</p><div class="chips" id="moods"></div><p id="moodText" aria-live="polite"></p><p><a href="https://open.spotify.com/user/31eclmlgguf5apjzrd4soucy3it4" target="_blank" rel="noopener">Hear what I'm playing on Spotify</a></p></div></section>
  <section><div class="card wide"><h2>Field notes</h2><p>I write about stories and technology. Pick a page off the board.</p><ul class="list" id="sheets"></ul></div></section>
- <section id="end"><div class="card"><h2>All parts fitted</h2><p>Want to build something, or argue about an anime ending? Write to me.</p><p><a href="mailto:santhosh.kumars.engg@gmail.com"><strong>santhosh.kumars.engg@gmail.com</strong></a></p><div class="row"><a class="btn main" href="https://drive.google.com/file/d/1zFPOi0AKn9uopLowcseYS09QxEPQG7zp/view?usp=sharing" target="_blank" rel="noopener">Resume</a><a class="btn" href="https://www.linkedin.com/in/santhosh-kumar-santhanam/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Sandy-exe" target="_blank" rel="noopener">GitHub</a></div><p>Also on <a href="https://medium.com/@callmesandy" target="_blank" rel="noopener">Medium</a>, <a href="https://www.instagram.com/_.sandy.17._/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.fiverr.com/sandy_devt" target="_blank" rel="noopener">Fiverr</a>.</p></div></section>
+ <section id="end"><div class="card"><h2>All parts fitted</h2><p>Want to build something, or argue about an anime ending? Write to me.</p><p><a href="mailto:santhosh.kumars.engg@gmail.com"><strong>santhosh.kumars.engg@gmail.com</strong></a></p><div class="row"><a class="btn main" href="https://drive.google.com/file/d/1zFPOi0AKn9uopLowcseYS09QxEPQG7zp/view?usp=sharing" target="_blank" rel="noopener">Resume</a><a class="btn" href="https://www.linkedin.com/in/santhosh-kumar-santhanam/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Sandy-exe" target="_blank" rel="noopener">GitHub</a></div><p><button class="plainly">Read the short version</button></p><p>Also on <a href="https://medium.com/@callmesandy" target="_blank" rel="noopener">Medium</a>, <a href="https://www.instagram.com/_.sandy.17._/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.fiverr.com/sandy_devt" target="_blank" rel="noopener">Fiverr</a>.</p></div></section>
 </main>
 <div id="say" aria-hidden="true"></div>
 <aside id="look" role="dialog" aria-labelledby="lookT" tabindex="-1"><h2 id="lookT"></h2><p id="lookP"></p><ul id="parts"></ul><div class="row"><button id="back" class="main">Put it back</button><a id="code" class="btn" target="_blank" rel="noopener">See the code</a></div></aside>
-<dialog id="plain"><div>
- <h2>The short version</h2>
+<dialog id="plain" aria-labelledby="plainT"><div>
+ <div class="bar"><h2 id="plainT">The short version</h2><button id="tour">Close</button></div>
  <p>I'm Santhosh Kumar, a software engineer on the Zoho Inventory team in Chennai. I studied computer science at VIT Chennai.</p>
+ <p><a href="mailto:santhosh.kumars.engg@gmail.com"><strong>santhosh.kumars.engg@gmail.com</strong></a></p>
+ <div class="row"><a class="btn main" href="https://drive.google.com/file/d/1zFPOi0AKn9uopLowcseYS09QxEPQG7zp/view?usp=sharing" target="_blank" rel="noopener">Resume</a><a class="btn" href="https://www.linkedin.com/in/santhosh-kumar-santhanam/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Sandy-exe" target="_blank" rel="noopener">GitHub</a></div>
  <h3>Work</h3><ul><li>Zoho Inventory, Member of Technical Staff, May 2025 to now</li><li>National University of Singapore, deep learning intern, winter 2023</li><li>Armsoftech.AIR, data analytics intern, 2023</li><li>Dreadnought Robotics, programming, 2023 to 2025</li><li>Zero Bugs Club, technical team, 2023 to 2024</li></ul>
  <h3>Projects and certificates</h3><ul id="plainItems"></ul>
  <h3>Articles</h3><ul id="plainSheets"></ul>
- <div class="row"><a class="btn main" href="https://drive.google.com/file/d/1zFPOi0AKn9uopLowcseYS09QxEPQG7zp/view?usp=sharing" target="_blank" rel="noopener">Open the resume</a><button id="tour">Back to the tour</button></div>
+ <h3>Tools</h3><dl class="tools"></dl>
+ <h3>Studies</h3><p>B.Tech in Computer Science, VIT Chennai, 2021 to 2025, CGPA 8.88</p>
 </div></dialog>
 <script type="module" src="main.js"></script>
 </body></html>

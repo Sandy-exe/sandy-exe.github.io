@@ -1,5 +1,5 @@
 /* Every room along the belt: the drawing on the wall, the machines in front of it, and the parts it gives the robot. */
-import { T, V, add, ball, board, clamp, cyl, ease, flat, group, INK, mix, newLook, paint, rbox, REAL, ring, WHITE } from './kit.js';
+import { T, V, add, bake, ball, board, clamp, cyl, ease, flat, group, INK, mix, newLook, paint, rbox, REAL, ring, WHITE } from './kit.js';
 import { STOPS, ITEMS } from './content.js';
 
 export const SP = 9;
@@ -54,31 +54,40 @@ const WALLS = {
   end(p) { p.g.strokeStyle = W; p.c(500, 330, 230); p.c(500, 330, 180); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; p.l([500 + Math.cos(a) * 250, 330 + Math.sin(a) * 250, 500 + Math.cos(a) * (i % 2 ? 275 : 300), 330 + Math.sin(a) * (i % 2 ? 275 : 300)]); } for (const [x, y, s] of [[110, 140, 1], [860, 110, .8], [840, 520, 1.1], [150, 500, .7]]) p.l([x, y, x + 90 * s, y - 34 * s, x + 40 * s, y + 40 * s, x + 32 * s, y + 10 * s, x, y], '#3d61e8'); },
 };
 /* the opening blueprint, drawn stroke by stroke as the page opens */
-function blueprint(g, w, h, k) {
-  g.clearRect(0, 0, w, h); const s = w / 1500; g.save(); g.scale(s, s); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.13)';
-  for (let i = 0; i <= 1500; i += 50) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 1000); g.moveTo(0, i); g.lineTo(1500, i); g.stroke(); }
-  const p = pen(g, 'rgba(255,255,255,.5)', 3.5), D = 1700; g.setLineDash([D * k, D]);
-  p.gear(1240, 230, 88, 14); p.gear(1378, 330, 54, 9); p.a(1240, 230, 118, 0, 6.28);
-  g.save(); g.translate(890, 470); g.scale(.6, .6); g.translate(-1016, -510); p.a(1330, 606, 46, -1.57, 1.57); p.l([1090, 560, 1120, 515, 1170, 515, 1180, 560]); p.r(1060, 560, 300, 92, null, 46); p.r(1120, 660, 90, 34, null, 12); p.l([1060, 606, 1020, 570, 1020, 642, 1060, 606]); g.restore();
-  for (const x of [96, 250, 404]) p.r(x, 636, 104, 56, null, 8); for (const x of [200, 354]) p.l([x + 6, 664, x + 44, 664, x + 34, 656]);
-  g.setLineDash([]); if (k > .75) { g.globalAlpha = clamp((k - .75) * 4); const f = 'rgba(255,255,255,.72)'; p.t('see', 148, 672, 22, f, 'center'); p.t('think', 302, 672, 22, f, 'center'); p.t('move', 456, 672, 22, f, 'center'); p.t('borrow these thrusters', 892, 636, 19, f); p.t('do not touch (touch it)', 1130, 420, 25, f); }
+function blueprint(g, w, h, k, low) { /* `low` keeps the note clear of the menu on a phone */
+  g.clearRect(0, 0, w, h); const s = w / 1500; g.save(); g.scale(s, s);
+  const p = pen(g, 'rgba(255,255,255,.62)', 3), D = 1700, X = 750, Y0 = 572; g.setLineDash([D * k, D]);
+  /* the robot as a study in proportion: a circle, a square, and a second pair of arms and legs */
+  p.c(X, Y0, 206); p.c(X, Y0, 214); p.r(X - 182, Y0 - 178, 364, 322, null, 0);
+  const limb = (x, y, a, parts) => { g.save(); g.translate(x, y); g.rotate(a); let at = 0; for (const [len, wide] of parts) { p.c(0, at, wide * .42); p.r(-wide / 2, at + 8, wide, len - 14, null, 9); at += len; } p.c(0, at + 3, 11); g.restore(); };
+  for (const d of [-1, 1]) { for (const a of [1.95, 1.42]) limb(X + d * 60, 548, -d * a, [[78, 30], [92, 36]]); limb(X + d * 24, 640, -d * .55, [[62, 32], [74, 38]]); }
+  for (const a of [.35, 2.75]) { p.a(X, Y0, 232, a - .3, a + .3); }
+  /* the vehicle it will borrow from, and the parts waiting for it */
+  g.save(); g.translate(975, 560); g.scale(.46, .46); g.translate(-1016, -510); g.lineWidth = 6; p.a(1330, 606, 46, -1.57, 1.57); p.l([1090, 560, 1120, 515, 1170, 515, 1180, 560]); p.r(1060, 560, 300, 92, null, 46); p.r(1120, 660, 90, 34, null, 12); p.l([1060, 606, 1020, 570, 1020, 642, 1060, 606]); g.restore();
+  p.gear(1240, 330, 88, 14); p.gear(1378, 430, 54, 9); p.r(1210, 560, 150, 110, null, 16); p.r(1196, 590, 178, 18, null, 5); p.c(1290, 770, 44); p.c(1290, 770, 27);
+  g.strokeStyle = '#ff8a4a'; g.lineWidth = 4; g.setLineDash(k < 1 ? [D * k, D] : [13, 9]); p.q(1000, 640, 930, 735, 802, 672); p.q(612, 312 + low, 640, 322 + low, 664, 372 + low);
+  g.setLineDash([]); p.l([818, 688, 802, 672, 826, 672]); p.l([669, 350 + low, 664, 372 + low, 644, 361 + low]);
+  if (k > .75) { g.globalAlpha = clamp((k - .75) * 4); const f = '#ffb48a', n = 'rgba(255,255,255,.8)'; p.t('borrow these', 1002, 690, 19, f); p.t('do not touch', low ? 536 : 584, 300 + low, 19, f); p.t('spare parts', 1226, 702, 19, n); p.t('1 : 1', 904, 742, 17, n); }
   g.restore(); g.globalAlpha = 1;
 }
 
 export function makePlaces(scene, { phone, still }) {
-  const rooms = STOPS.map((s, i) => { const g = group(scene, i * SP); return { g, i, key: s.key, ticks: [] }; }), room = k => rooms.find(r => r.key === k), px = phone ? 760 : 1300;
+  const rooms = STOPS.map((s, i) => { const g = group(scene, i * SP); return { g, i, key: s.key, ticks: [], fold: group(scene, i * SP, -.02, -6.6) }; }), room = k => rooms.find(r => r.key === k), px = phone ? 760 : 1300;
   /* walls are drawn only when the visitor gets near them */
   rooms.forEach(r => { r.wall = () => { if (r.done) return; r.done = true; if (r.key === 'start') return;
-    const m = board(9.4, 6.27, px, (g, w) => { g.scale(w / 1000, w / 1000); WALLS[r.key](pen(g)); }, true); m.position.set(r.key === 'dreadnought' ? .5 : 1.2, 3.12, -6.6); r.g.add(m); }; });
+    const m = board(9.4, 6.27, px, (g, w) => { g.scale(w / 1000, w / 1000); WALLS[r.key](pen(g)); }, true); m.position.set(r.key === 'dreadnought' ? .5 : 1.2, 3.14, 0); r.fold.add(m); };
+    /* rooms open and fold away like a pop-up book */
+    r.open = d => { const q = r.i && !still ? clamp((.93 - d) / .36) - 1 : 0, p = 1 + 2.1 * q * q * q + 1.1 * q * q; r.up = Math.max(.001, p); r.g.scale.y = r.up; r.fold.rotation.x = (p - 1) * 1.5; r.fold.visible = r.g.visible; }; });
   const S = phone ? .72 : 1, rx = v => phone ? v * .56 : v; /* rooms are narrower on a phone */
   const src = {};
 
   /* 0: blueprint */
   const sheet = board(18, 12, phone ? 1000 : 1700, null, true); sheet.position.set(0, 2.6, -1.6); room('start').g.add(sheet); let drawn = -1;
-  const drawSheet = k => { k = Math.round(k * 50) / 50; if (k !== drawn) { drawn = k; sheet.redraw((g, w, h) => blueprint(g, w, h, k)); } };
+  const grid = board(42, 12, phone ? 1400 : 3000, (c, a) => { c.scale(a / 3500, a / 3500); for (let i = 0; i <= 140; i++) { c.lineWidth = i % 4 ? 1.5 : 2.5; c.strokeStyle = i % 4 ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.24)'; c.beginPath(); c.moveTo(i * 25, 0); c.lineTo(i * 25, 1000); c.moveTo(0, i * 25); c.lineTo(3500, i * 25); c.stroke(); } }, true); grid.position.set(0, 2.6, -1.62); room('start').g.add(grid); sheet.grid = grid;
+  const drawSheet = k => { k = Math.round(k * 50) / 50; if (k !== drawn) { drawn = k; sheet.redraw((g, w, h) => blueprint(g, w, h, k, phone ? 52 : 0)); } };
 
   /* 1: shop counter with the cargo pack on it */
-  { const g = group(room('zerobugs').g, rx(3), 0, -2.3); g.scale.setScalar(S); add(g, rbox(2.1, 1.1, 1, .1), W, [0, .55, 0]); add(g, rbox(2.3, .16, 1.15, .06), O, [0, 1.15, 0]); add(g, rbox(.5, .42, .5, .08), INK, [-.7, 1.45, 0]); add(g, rbox(.4, .22, .05, .03), M, [-.7, 1.5, .27], [0, 0, 0], REAL, 0); src.pack = group(g, .4, 1.75, 0); src.teach1 = group(g, -.7, 1.7, 0); }
+  { const g = group(room('zerobugs').g, rx(3), 0, -2.3); g.scale.setScalar(S); add(g, rbox(2.1, 1.1, 1, .1), W, [0, .55, 0]); add(g, rbox(2.3, .16, 1.15, .06), O, [0, 1.15, 0]); add(g, rbox(.5, .42, .5, .08), INK, [-.7, 1.45, 0]); add(g, rbox(.4, .22, .05, .03), M, [-.7, 1.5, .27], [0, 0, 0], REAL, 0); src.pack = group(g, .4, 1.75, 0); src.teach1 = group(g, -.7, 1.7, 0); bake(g); }
 
   /* 2: the tank and the underwater vehicle */
   const tank = room('dreadnought'), auv = group(tank.g), props = [], bubbles = [], pings = [], path = [];
@@ -94,12 +103,12 @@ export function makePlaces(scene, { phone, still }) {
     auv.scale.setScalar(phone ? .66 : .98); const Z = add(auv, rbox(1.7, .72, .72, .35), Y); Z.name = 'hull'; add(auv, ball(.34), '#1d3fae', [-.78, 0, 0]); add(auv, ball(.1), W, [-1.02, .1, .14], [0, 0, 0], REAL, 0); add(auv, rbox(.5, .3, .24, .08), O, [.1, .44, 0]); add(auv, rbox(.42, .7, .1, .04), O, [.86, .1, 0]); add(auv, rbox(.38, .08, 1.15, .04), O, [.82, 0, 0]); add(auv, rbox(.62, .1, .05, .02), INK, [.15, .02, .36], [0, 0, 0], REAL, 0); add(auv, cyl(.2, .1), INK, [.2, 0, .48], [Math.PI / 2, 0, 0]); add(auv, cyl(.2, .1), INK, [.2, 0, -.48], [Math.PI / 2, 0, 0]);
     const tail = group(auv, 1.12, 0, 0); for (let i = 0; i < 3; i++) add(tail, rbox(.05, .56, .16, .02), W, [0, 0, 0], [i * 2.094, 0, 0], REAL, .015); props.push(tail);
     const beam = new T.Mesh(new T.ConeGeometry(.85, 2.6, 24, 1, true), flat('#fff6b8', .28, { side: T.DoubleSide })); beam.rotation.z = -Math.PI / 2; beam.position.set(-2.2, 0, 0); auv.add(beam);
-    src.podL = group(auv, .2, 0, -.62); src.podR = group(auv, .2, 0, .62); src.sonar = group(auv, .1, .78, 0); src.teach2 = group(auv, -.6, .5, 0);
+    src.podL = group(auv, .2, 0, -.62); src.podR = group(auv, .2, 0, .62); src.sonar = group(auv, .1, .78, 0); src.teach2 = group(auv, -.6, .5, 0); bake(auv);
     for (let i = 0; i < 3; i++) { const m = new T.Mesh(ring(1, .025), flat('#ffffff', .8)); m.rotation.y = Math.PI / 2; g.add(m); pings.push(m); }
-    const route = q => { const x = mix(8.4, 2.5, q), y = 1.95 + Math.exp(-((x - 5.6) ** 2) / .7) * .95 - Math.exp(-((x - 3.9) ** 2) / .6) * .95; return [rx(x), y]; };
+    const route = q => { const x = mix(8.4, 2.0, q), y = 1.95 + Math.exp(-((x - 5.6) ** 2) / .7) * .95 - Math.exp(-((x - 3.9) ** 2) / .6) * .95; return [rx(x), y]; };
     for (let i = 0; i < 26; i++) { const [x, y] = route(i / 25), d = add(g, ball(.045, 8), W, [x, y, -2.95], [0, 0, 0], REAL, 0); path.push([d, i / 25]); }
-    tank.ticks.push((t, u) => { const q = ease(u, 1.42, 1.79), [x, y] = route(q), [x2, y2] = route(Math.min(1, q + .02)), gone = ease(u, 1.83, 1.95), up = ease(u, 1.72, 1.82);
-      auv.position.set(x, y + up * .45 + (still ? 0 : Math.sin(t * 1.6) * .06) - ease(u, 2.35, 2.7) * .8, -3.1 + up * .7); auv.rotation.z = q < 1 ? clamp((y2 - y) * -2.2, -.5, .5) : 0; auv.rotation.z += gone * .1 * Math.sin(t * 1.1); auv.rotation.x = gone * .12; auv.rotation.y = -.16;
+    tank.ticks.push((t, u) => { const q = ease(u, 1.42, 1.79), [x, y] = route(q), [x2, y2] = route(Math.min(1, q + .02)), gone = ease(u, 1.8, 2.1), up = ease(u, 1.72, 1.82);
+      auv.position.set(x, y + up * .45 + (still ? 0 : Math.sin(t * 1.6) * .06) - ease(u, 2.4, 2.75) * .8, -3.1 + up * .7); auv.rotation.z = q < 1 ? clamp((y2 - y) * -2.2, -.5, .5) : 0; auv.rotation.z += gone * .1 * Math.sin(t * 1.1); auv.rotation.x = gone * .12; auv.rotation.y = -.16;
       props.forEach(p => p.rotation.x = u * 60 + t * 5); beam.visible = u < 2.4; path.forEach(([d, k]) => d.visible = k > q && u > 1.2);
       pings.forEach((m, i) => { const k = (t * .55 + i / 3) % 1; m.visible = u > 1.3 && u < 1.82 && !still; m.position.set(x - 1 - k * 1.4, y, -3); m.scale.setScalar(.2 + k * .8); m.material.opacity = (1 - k) * .8; });
       bubbles.forEach(([b, bx, o, i]) => { const k = (t * (.1 + (i % 5) * .02) + o) % 1; b.position.set(i < 9 ? x + 1.2 * S + (i % 3) * .1 + k * .7 : 1 + bx, i < 9 ? y + k * (3.6 - y) : -.2 + k * 3.9, -3.3 + (i % 3) * .6); });
@@ -112,7 +121,7 @@ export function makePlaces(scene, { phone, still }) {
   { const g = group(room('nus').g, rx(2.9), 0, -2); g.scale.setScalar(S); for (const a of [0, 2.1, 4.2]) add(g, rbox(.09, 1.9, .09, .03), INK, [Math.sin(a) * .34, .9, Math.cos(a) * .34], [-Math.cos(a) * .36, 0, Math.sin(a) * .36]); const c = group(g, 0, 2.1, 0); add(c, rbox(1.05, .72, .6, .12), O); add(c, rbox(.4, .2, .4, .06), INK, [-.15, .45, 0]); add(c, cyl(.3, .1), INK, [.1, 0, .32], [Math.PI / 2, 0, 0]); add(c, ball(.07, 12), '#e02d1b', [-.38, .2, .3], [0, 0, 0], REAL, 0); src.lens = group(c, .1, 0, .46); src.teach4 = group(c, 0, .6, 0); room('nus').ticks.push(t => c.rotation.y = -.35 + (still ? 0 : Math.sin(t * .8) * .18)); }
 
   /* 5: suit bay, with data running between the systems on the wall */
-  { const g = room('zoho').g, dots = []; add(g, cyl(1.5, .14), W, [phone ? -.55 : -.9, -.02, 0]); for (let i = 0; i < 14; i++) { const d = add(g, ball(.08, 10), [M, Y, P, O][i % 4], [0, 0, -6.4], [0, 0, 0], REAL, 0); dots.push(d); } const n = [[-2.2, 4.65], [-2.2, 1.85], [1.1, 5.4], [1.1, 1.2], [4.4, 4.65], [4.4, 1.85]];
+  { const g = room('zoho').g, dots = []; const pad = group(g, phone ? -.62 : -1, 0, 0); add(pad, cyl(1.5, .14), '#3a3d5c', [0, -.02, 0]); for (let i = 0; i < 16; i++) add(pad, rbox(.34, .05, .17, .02), i % 2 ? Y : INK, [Math.cos(i * .3927) * 1.32, .06, Math.sin(i * .3927) * 1.32], [0, -i * .3927 + 1.571, 0], REAL, 0); add(pad, ring(.72, .035), W, [0, .06, 0], [Math.PI / 2, 0, 0], REAL, 0); bake(pad); for (let i = 0; i < 14; i++) { const d = add(g, ball(.08, 10), [M, Y, P, O][i % 4], [0, 0, -6.4], [0, 0, 0], REAL, 0); dots.push(d); } const n = [[-2.2, 4.65], [-2.2, 1.85], [1.1, 5.4], [1.1, 1.2], [4.4, 4.65], [4.4, 1.85]];
     room('zoho').ticks.push((t, u) => { const on = ease(u, 4.7, 5.05); dots.forEach((d, i) => { const a = n[i % 6], b = n[(i * 5 + 1 + (i / 6 | 0)) % 6], k = (t * .3 + i * .31) % 1; d.position.set(mix(a[0], b[0], k), mix(a[1], b[1], k), -6.4); d.visible = on > i / 14 && a !== b; }); }); }
 
   /* finished projects, crates, certificates and articles: anything the arm can hand over */
@@ -121,16 +130,17 @@ export function makePlaces(scene, { phone, still }) {
     if (it.kind === 'star') { th.home.set(at + rx(2.1), .55, -2.9); star(it.id, th, bit, still); }
     if (it.kind === 'crate') { const c = [O, B, P, M, W][n % 5], s = phone ? .4 : .58; th.lane = false; th.size = s; th.yaw = -.12; th.home.set(at + (phone ? .1 : .62) + (n % 5) * (phone ? .56 : .84), n < 5 ? 2.42 : 1.02, -3.4); th.grip.set(0, .5, 0);
       bit([0, -.42, 0], b => { add(b, rbox(1.24, 1.0, 1, .08), c, [0, .5, 0]); const f = iconBoard(it.icon, .74, CREAM); f.position.set(0, .5, .512); b.add(f); }); bit([0, .62, .3], b => { const q = group(b, 0, .5, 0); add(q, rbox(1, 1, .08, .04), W); const f = iconBoard(it.icon, .88); f.position.z = .046; q.add(f); q.scale.setScalar(.86); b.userData.grow = q; }); bit([1.0, .5, -.5], b => { add(b, rbox(1.36, .2, 1.1, .06), W, [0, 1.06, 0]); add(b, rbox(.4, .1, .1, .04), INK, [0, 1.19, 0]); }); }
-    if (it.kind === 'cert') { th.lane = false; th.size = phone ? .46 : .66; th.big = 1.35; th.yaw = 0; th.home.set(at + (phone ? .25 : .95) + n * (phone ? .85 : 1.35), 3.75, -3.4); th.grip.set(0, .55, 0); bit([0, 0, -.1], b => add(b, rbox(1.6, 1.2, .1, .05), O, [0, .6, 0])); bit([0, 0, .15], b => { add(b, rbox(1.4, 1, .1, .03), CREAM, [0, .6, .02]); const f = iconBoard(it.icon, .62, CREAM); f.position.set(-.3, .62, .08); b.add(f); for (const [y, w] of [[.84, .5], [.68, .4], [.52, .46]]) add(b, rbox(w, .05, .02, .01), INK, [.36, y, .08], [0, 0, 0], REAL, 0); }); bit([.3, -.2, .3], b => { add(b, cyl(.17, .08), Y, [.5, .22, .12], [Math.PI / 2, 0, 0]); }); }
+    if (it.kind === 'cert') { th.lane = false; th.size = phone ? .46 : .66; th.big = 1.2; th.yaw = 0; th.home.set(at + (phone ? .25 : .95) + n * (phone ? .85 : 1.35), 3.75, -3.4); th.grip.set(0, .55, 0); bit([0, 0, -.1], b => add(b, rbox(1.6, 1.2, .1, .05), O, [0, .6, 0])); bit([0, 0, .15], b => { add(b, rbox(1.4, 1, .1, .03), CREAM, [0, .6, .02]); const f = iconBoard(it.icon, .62, CREAM); f.position.set(-.3, .62, .08); b.add(f); for (const [y, w] of [[.84, .5], [.68, .4], [.52, .46]]) add(b, rbox(w, .05, .02, .01), INK, [.36, y, .08], [0, 0, 0], REAL, 0); }); bit([.3, -.2, .3], b => { add(b, cyl(.17, .08), Y, [.5, .22, .12], [Math.PI / 2, 0, 0]); }); }
     if (it.kind === 'sheet') { const c = [Y, M, P, W, O, '#c9b8ff', '#bff0a0'][n], s = phone ? .5 : .74; th.lane = false; th.size = s; th.big = 1.5; th.yaw = 0; th.wob = (n % 2 ? 1 : -1) * (.03 + n % 3 * .025); const row = n < 4 ? 0 : 1; th.home.set(at + (phone ? -.02 : .42) + (row ? .5 + (n - 4) : n) * (phone ? .72 : 1.08), row ? 1.85 : 3.3, -4); th.grip.set(0, 1.42, 0);
       bit([0, 0, 0], () => {}); bit([0, 0, 0], b => { add(b, rbox(1.2, 1.55, .05, .02), CREAM, [0, .78, 0]); const f = iconBoard(it.icon, 1.0, c); f.position.set(0, .94, .03); b.add(f); for (const [y, w] of [[.32, .9], [.2, .62]]) add(b, rbox(w, .06, .02, .01), INK, [(w - 1) / 2, y, .035], [0, 0, 0], REAL, 0); }); bit([0, 0, 0], b => add(b, ball(.09, 12), '#e02d1b', [0, 1.46, .08])); }
-    g.traverse(o => o.userData.id = it.id); return th; });
+    bake(g); g.traverse(o => o.userData.id = it.id); return th; });
 
   /* 10: the bench, one body shown at any stage */
   const bench = group(room('bench').g, rx(2.3), 0, -1.9), BL = newLook(), PAPER = new T.Color(B), NOTE = new T.Color('#ffe27a'), PENCIL = new T.Color('#4a4d6b'); BL.paper = { value: PAPER.clone() }; bench.scale.setScalar(phone ? .78 : 1.06);
   const note = add(bench, rbox(3.1, 3.7, .06, .03), B, [0, 1.8, -.75]); note.material = paint(B, REAL, 0, true); const big = group(bench), k2 = (g, c, pos, rot, p = big) => add(p, g, c, pos, rot, BL);
   for (const s of [-1, 1]) { k2(rbox(.36, .5, .4, .12), '#5c6184', [s * .36, .82, 0]); k2(ball(.17), Y, [s * .36, .55, 0]); k2(rbox(.42, .42, .46, .12), '#8fa3ff', [s * .37, .36, 0]); k2(rbox(.52, .2, .74, .09), INK, [s * .38, .1, .08]); k2(ball(.26), Y, [s * .88, 2.08, 0]); k2(rbox(.28, .5, .3, .1), '#5c6184', [s * .98, 1.72, 0]); k2(ball(.15), Y, [s * 1.0, 1.44, 0]); k2(rbox(.34, .46, .36, .12), '#8fa3ff', [s * 1.02, 1.17, 0]); k2(rbox(.26, .22, .28, .08), INK, [s * 1.02, .86, .03]); k2(rbox(.09, .66, .1, .03), O, [s * .42, 3.42, 0], [0, 0, -s * .3]); }
   k2(rbox(1.42, .95, .86, .22), '#8fa3ff', [0, 1.8, 0]); k2(rbox(.9, .4, .66, .12), '#5c6184', [0, 1.2, 0]); k2(rbox(.72, .42, .1, .05), W, [0, 1.92, .44]); k2(cyl(.16, .2), INK, [0, 2.36, 0]); k2(rbox(.92, .64, .78, .18), '#8fa3ff', [0, 2.76, 0]); k2(rbox(.72, .22, .12, .05), INK, [0, 2.8, .38]);
+  bake(bench, note);
   const st = { z: 1, cut: 1.95, paint: 1, note: 0 };
   function showStage(stage, dt, t) { const q = still ? 1 : 1 - Math.exp(-dt * 6); st.z = mix(st.z, stage < 2 ? .03 : 1, q); st.cut = mix(st.cut, stage < 2 ? -.4 : stage === 2 ? (phone ? 1.5 : 2) : 4.8, q); st.paint = mix(st.paint, stage === 3 ? 0 : 1, q); st.note = mix(st.note, stage === 0 ? 1 : 0, q);
     big.scale.z = st.z; big.position.z = mix(-.6, .1, st.z); big.rotation.y = st.z * (-.3 + (stage === 4 && !still ? Math.sin(t * 1.2) * .3 : 0)); big.rotation.z = (1 - st.z) * st.note * .06; BL.cut.value = st.cut > 4.6 ? 99 : st.cut; BL.paint.value = st.paint; BL.paper.value.copy(PAPER).lerp(NOTE, st.note); BL.line.value.copy(WHITE).lerp(PENCIL, st.note); note.material.uniforms.uColor.value.copy(BL.paper.value); note.rotation.z = st.note * -.05; note.visible = stage < 3; }
@@ -145,7 +155,7 @@ export function makePlaces(scene, { phone, still }) {
     toy('anime', -.95, .38, q => { [[B, .7], [P, .62], [Y, .68], [M, .58]].forEach(([c, w], i) => add(q, rbox(w, .15, .5, .03), c, [(i % 2) * .05, .09 + i * .16, 0], [0, (i % 2) * .15, 0])); });
     const pen_ = group(base, .35, .38, 0); add(pen_, rbox(.44, .6, .4, .19), INK, [0, .3, 0]); add(pen_, rbox(.3, .42, .1, .1), W, [0, .26, .17], [0, 0, 0], REAL, 0); add(pen_, ball(.07, 10), O, [0, .43, .22]); for (const s of [-1, 1]) add(pen_, ball(.035, 8), W, [s * .09, .51, .2], [0, 0, 0], REAL, 0);
     add(base, cyl(.13, .3), W, [1.05, .53, 0]); add(base, ring(.09, .025), W, [1.22, .53, 0]);
-    toys.seat = group(g, phone ? -.55 : -.9, 0, -.12); add(toys.seat, rbox(1.5, .5, 1.0, .2), B, [0, .25, -.1]); add(toys.seat, rbox(1.6, 1.15, .34, .16), B, [0, .75, -.62]);
+    bake(base); toys.seat = group(g, phone ? -.55 : -.9, 0, -.12); add(toys.seat, rbox(1.5, .5, 1.0, .2), B, [0, .25, -.1]); add(toys.seat, rbox(1.6, 1.15, .34, .16), B, [0, .75, -.62]);
     let mood = null; toys.set = m => mood = m;
     room('break').ticks.push(t => { for (const k of ['anime', 'marvel', 'tamil', 'english', 'rewind']) { const on = mood === k && !still; toys[k].rotation.z = on ? Math.sin(t * 9) * .07 : 0; toys[k].scale.setScalar(on ? 1.14 + Math.sin(t * 9) * .03 : 1); } toys.tamil.userData.spin.rotation.y = t * 2; toys.english.userData.reels.forEach(e => e.rotation.z = t * 1.6); toys.rewind.userData.ring.rotation.z = -t * 1.2; }); }
 
@@ -169,7 +179,7 @@ function star(id, th, bit, still) {
       paper.redraw((g, w, h) => { clean(g, w, h); g.strokeStyle = INK; g.lineWidth = w * .085; g.lineCap = g.lineJoin = 'round'; g.beginPath(); for (let j = 0; j <= k; j++) all[j][2] ? g.moveTo(all[j][0] * w, all[j][1] * h) : g.lineTo(all[j][0] * w, all[j][1] * h); g.stroke(); });
       brush.position.set((all[k][0] - .5) * 1.32, 1.2 + (.5 - all[k][1]) * 1.32, n > k ? .25 : .02); };
   } else if (id === 'gym-pose') {
-    base(O); th.grip.set(-.2, 1.85, 0); let fore, dial, trunk, last;
+    base(O); th.grip.set(-.55, 1.72, 0); let fore, dial, trunk, last;
     bit([-.35, .1, 0], b => { trunk = group(b, -.2, .42, 0); add(b, rbox(.5, .3, .4, .1), '#2b2e4a', [-.2, .42, 0]); add(trunk, rbox(.62, .62, .42, .18), CREAM, [0, .46, 0]); add(trunk, rbox(.55, .45, .42, .16), O, [0, 1.06, 0]); add(trunk, rbox(.38, .14, .06, .03), INK, [0, 1.08, .21], [0, 0, 0], REAL, 0); add(trunk, rbox(.17, .5, .2, .08), CREAM, [-.4, .44, 0], [0, 0, -.12]); add(trunk, ball(.15, 14), O, [.4, .68, .1]); add(trunk, rbox(.2, .42, .22, .09), CREAM, [.44, .46, .1]);
       fore = group(trunk, .44, .24, .1); add(fore, ball(.13, 14), O); add(fore, rbox(.18, .46, .2, .08), CREAM, [0, .26, 0]); add(fore, cyl(.05, .6), INK, [0, .54, 0], [Math.PI / 2, 0, 0]); for (const s of [-1, 1]) add(fore, cyl(.2, .14), B, [0, .54, s * .27], [Math.PI / 2, 0, 0]); });
     bit([.5, .45, .1], b => { add(b, rbox(.74, .5, .14, .07), INK, [.55, 1.75, -.15]); add(b, cyl(.04, 1.3), INK, [.7, .85, -.2]); dial = board(.62, .38, 248, null); dial.position.set(.55, 1.75, -.06); b.add(dial); });

@@ -1,5 +1,5 @@
 /* The robot, its poses, its face, the suit, and its small drone. */
-import { T, V, add, ball, board, clamp, cyl, ease, flat, group, INK, mix, newLook, rbox, REAL, ring, Spring } from './kit.js';
+import { T, V, add, bake, ball, board, clamp, cyl, ease, flat, group, INK, mix, newLook, rbox, REAL, ring, Spring } from './kit.js';
 
 const W = '#fffdf4', O = '#ff6b1a', D = '#2b2e4a', M = '#8fe0cb', B = '#2448c9';
 
@@ -62,7 +62,8 @@ export function makeRobot(scene) {
         else if (mood === 'fierce') { c.moveTo(x - 30, cy + s * 16 - 6); c.lineTo(x + 30, cy - s * 16 - 6); c.lineTo(x + 26, cy + 26); c.lineTo(x - 26, cy + 26); c.closePath(); c.fill(); }
         else { c.roundRect(x - 23, cy - 34, 46, 68, 20); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 8, cy - 16, 8, 0, 7); c.fill(); c.fillStyle = M; } }
       if (mood === 'load') { c.lineWidth = 5; c.strokeRect(60, h - 54, w - 120, 28); c.fillRect(68, h - 46, (w - 136) * progress, 12); }
-      if (mood === 'happy' || mood === 'star') { c.lineWidth = 9; c.beginPath(); c.arc(w / 2 + gx * 16, cy + 24, 17, .3, 2.84); c.stroke(); }
+      if (mood === 'happy' || mood === 'star') { c.lineWidth = 12; c.beginPath(); c.arc(w / 2 - 12 + gx * 16, cy + 30, 25, .2, 2.94); c.stroke(); }
+      if (mood === 'fierce') { c.lineWidth = 11; c.beginPath(); c.moveTo(w / 2 - 30 + gx * 16, cy + 56); c.lineTo(w / 2 + 8 + gx * 16, cy + 50); c.stroke(); }
       c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(w * .62, 0); c.lineTo(w * .8, 0); c.lineTo(w * .55, h); c.lineTo(w * .37, h); c.fill(); }); }
 
   /* sockets: places where parts get fitted */
@@ -91,6 +92,7 @@ export function makeRobot(scene) {
 
   /* movement */
   const now = POSES.sketch.map(v => new Spring(v, 70, 13)), lag = new Spring(0, 60, 7), squash = new Spring(0, 260, 13), turn = new Spring(0, 40, 11), nod = new Spring(0, 40, 11), tmp = POSES.idle.slice();
+  bake(g, bulb, ...sketchEyes);
   return { g, look, sockets, chest, head, pelvis, body, legs, arms, bulb, palm, shades, suit, kick: f => { squash.d += f; },
     pose(a, b, t) { for (let i = 0; i < tmp.length; i++) tmp[i] = mix(POSES[a][i], POSES[b][i], t); },
     face: setFace, showFace(on) { face.visible = on; sketchEyes.forEach(e => e.visible = !on); },
@@ -110,7 +112,7 @@ export function makeDrone(scene) {
   const g = group(scene), b = group(g); add(b, rbox(.56, .34, .42, .15), '#ffc928'); add(b, cyl(.13, .08), INK, [0, 0, .22], [Math.PI / 2, 0, 0]); const eye = add(b, ball(.06), M, [0, 0, .26], [0, 0, 0], REAL, 0);
   const rot = [-1, 1].map(s => { add(b, rbox(.36, .06, .08, .02), '#ffffff', [s * .4, .12, 0]); add(b, cyl(.05, .16), INK, [s * .56, .18, 0]); const p = group(b, s * .56, .28, 0); add(p, rbox(.62, .03, .08, .01), '#ffffff', [0, 0, 0], [0, 0, 0], REAL, .015); return p; });
   for (const s of [-1, 1]) add(b, rbox(.05, .16, .05, .02), INK, [s * .15, -.24, 0]);
-  const x = new Spring(3, 26, 7), y = new Spring(4, 30, 7), z = new Spring(0, 20, 7); let init = false;
+  bake(g, eye); const x = new Spring(3, 26, 7), y = new Spring(4, 30, 7), z = new Spring(0, 20, 7); let init = false;
   return { g, update(dt, t, p, still) { if (!init || Math.abs(p.x - x.v) > 9) { x.v = p.x; y.v = p.y; z.v = p.z; init = true; }
     if (still) { x.v = p.x; y.v = p.y; z.v = p.z; } else { x.to(p.x, dt); y.to(p.y, dt); z.to(p.z, dt); }
     g.position.set(x.v, y.v + (still ? 0 : Math.sin(t * 2.3) * .09), z.v); b.rotation.z = clamp(-x.d * .09, -.6, .6); b.rotation.y = -.3 + Math.sin(t * .7) * .25; rot.forEach((q, i) => { q.rotation.y = t * (i ? 41 : -41); }); eye.scale.setScalar(Math.sin(t * 1.1) > .97 ? .2 : 1); } };

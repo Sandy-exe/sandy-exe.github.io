@@ -87,7 +87,7 @@ export function robotArm(parent, color, L, { mount = 'rail', tool = 'claw', thic
   if (tool === 'claw') { add(hand, rbox(.56, .16, .34, .07), INK, [0, .17, 0]); for (const s of [-1, 1]) { const f = group(hand, s * .25, .1, 0); add(f, rbox(.11, .3, .22, .05), color, [0, -.1, 0]); add(f, rbox(.1, .24, .2, .04), '#ffffff', [-s * .05, -.3, 0], [0, 0, -s * .35]); fingers.push(f); } }
   else if (tool === 'pen') { add(hand, cyl(.1, .36), INK, [0, .06, 0]); add(hand, cyl(.07, .5), '#ffc928', [0, -.3, 0]); add(hand, cyl(.01, .16, .07), '#ffffff', [0, -.62, 0]); }
   else { add(hand, cyl(.1, .26), INK, [0, .1, 0]); add(hand, cyl(.05, .3), '#ffffff', [0, -.14, 0]); add(hand, ball(.06), '#ff6b1a', [0, -.3, 0]); }
-  const S = V(), E = V(), dir = V(), out = V(), q = V(), tip = V(), at = V(0, 9, 0); let grip = 0, first = true;
+  bake(root); const S = V(), E = V(), dir = V(), out = V(), q = V(), tip = V(), at = V(0, 9, 0); let grip = 0, first = true;
   const lay = (m, p, r) => { m.position.copy(p).add(r).multiplyScalar(.5); m.quaternion.setFromUnitVectors(up, q.copy(r).sub(p).normalize()); m.scale.y = p.distanceTo(r) / L; };
   return { root, hand, tip, reach(from, target, { close = 0, bend = 1, follow = 1, tilt = 0 } = {}) {
     if (first) { at.copy(target); first = false; } else at.lerp(target, follow);
@@ -101,3 +101,16 @@ export function robotArm(parent, color, L, { mount = 'rail', tool = 'claw', thic
 /* a damped spring, so nothing starts or stops dead */
 export class Spring { constructor(v = 0, k = 90, c = 12) { this.v = v; this.d = 0; this.k = k; this.c = c; }
   to(goal, dt) { for (let n = 2; n--;) { this.d += ((goal - this.v) * this.k - this.d * this.c) * dt / 2; this.v += this.d * dt / 2; } return this.v; } }
+
+/* Joins the still pieces of each moving part into one, so a phone has far less to draw.
+   Anything that is changed on its own later has to be listed in `keep`. */
+export function bake(root, ...keep) {
+  const nodes = []; root.traverse(o => nodes.push(o)); const simple = m => m.isMesh && !m.isInstancedMesh && m.material.isShaderMaterial;
+  for (const node of nodes) {
+    const piles = new Map(), used = [], put = (m, x) => { if (!piles.has(m.material)) piles.set(m.material, []); piles.get(m.material).push([m.geometry, x]); };
+    for (const m of node.children) if (simple(m) && !keep.includes(m) && m.children.every(c => simple(c) && c.material.side === T.BackSide)) { m.updateMatrix(); used.push(m); put(m, m.matrix); m.children.forEach(c => put(c, m.matrix)); }
+    if (used.length < 2) continue; used.forEach(m => node.remove(m));
+    piles.forEach((list, material) => { const p = [], n = [], idx = []; let at = 0; const v = V(), nm = new T.Matrix3();
+      for (const [g, x] of list) { nm.getNormalMatrix(x); const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(x); p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); n.push(v.x, v.y, v.z); } for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + at); at += P.count; }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setIndex(idx); node.add(new T.Mesh(g, material)); }); }
+  return root; }
